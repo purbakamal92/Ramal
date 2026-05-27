@@ -9,6 +9,8 @@ import { Skeleton } from './components/ui/Skeleton'
 import DashboardLayout from './layouts/DashboardLayout'
 import AuthLayout from './layouts/AuthLayout'
 
+
+
 // Lazy-load all pages for code splitting
 const Dashboard           = lazy(() => import('./pages/Dashboard'))
 const ContentGenerator    = lazy(() => import('./pages/ContentGenerator'))
