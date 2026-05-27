@@ -1,39 +1,72 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { FiMail, FiLock, FiEye, FiEyeOff } from 'react-icons/fi'
 import { FcGoogle } from 'react-icons/fc'
 import toast from 'react-hot-toast'
 import Button from '../components/ui/Button'
+import { useAuth } from '../context/AuthContext'
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function Login() {
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const location = useLocation()
+  const { signIn, signInWithGoogle, hasSupabase } = useAuth()
+
+  const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [loading,  setLoading]  = useState(false)
+  const [errors,   setErrors]   = useState({})
 
-  const handleLogin = async (e) => {
+  const from = location.state?.from?.pathname || '/'
+
+  function validate() {
+    const e = {}
+    if (!email.trim())              e.email    = 'Email is required'
+    else if (!EMAIL_RE.test(email)) e.email    = 'Enter a valid email'
+    if (!password)                  e.password = 'Password is required'
+    else if (password.length < 6)   e.password = 'Minimum 6 characters'
+    setErrors(e)
+    return Object.keys(e).length === 0
+  }
+
+  async function handleLogin(e) {
     e.preventDefault()
-    if (!email || !password) { toast.error('Fill in all fields'); return }
+    if (!validate()) return
     setLoading(true)
-    await new Promise(r => setTimeout(r, 1200))
-    setLoading(false)
-    toast.success('Welcome back! 🎉')
-    navigate('/')
+    try {
+      await signIn(email, password)
+      toast.success('Welcome back!')
+      navigate(from, { replace: true })
+    } catch (err) {
+      toast.error(err.message || 'Sign in failed. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleGoogle() {
+    try {
+      await signInWithGoogle()
+    } catch (err) {
+      toast.error(err.message || 'Google sign-in failed.')
+    }
   }
 
   return (
     <div>
       <h2 className="text-3xl font-bold text-white mb-2">Welcome back</h2>
-      <p className="text-gray-400 mb-8">Sign in to your AI Booster account</p>
+      <p className="text-gray-400 mb-8">Sign in to your Ramal account</p>
 
-      {/* Google */}
       <motion.button
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        onClick={() => { toast.success('Redirecting to Google...'); }}
-        className="w-full flex items-center justify-center gap-3 py-3 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-medium hover:bg-white/15 transition-colors mb-6"
+        onClick={handleGoogle}
+        disabled={!hasSupabase}
+        title={!hasSupabase ? 'Requires Supabase configuration' : ''}
+        className="w-full flex items-center justify-center gap-3 py-3 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-medium hover:bg-white/15 transition-colors mb-6 disabled:opacity-40 disabled:cursor-not-allowed"
       >
         <FcGoogle size={20} />
         Continue with Google
@@ -53,10 +86,12 @@ export default function Login() {
             <input
               type="email"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={e => { setEmail(e.target.value); setErrors(p => ({ ...p, email: '' })) }}
               placeholder="you@example.com"
-              className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 text-sm"
+              autoComplete="email"
+              className={`w-full pl-10 pr-4 py-3 rounded-xl bg-white/10 border text-white placeholder-gray-500 focus:outline-none text-sm transition-colors ${errors.email ? 'border-red-500' : 'border-white/20 focus:border-violet-500'}`}
             />
+            {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email}</p>}
           </div>
         </div>
 
@@ -70,10 +105,12 @@ export default function Login() {
             <input
               type={showPass ? 'text' : 'password'}
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={e => { setPassword(e.target.value); setErrors(p => ({ ...p, password: '' })) }}
               placeholder="Enter your password"
-              className="w-full pl-10 pr-10 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 text-sm"
+              autoComplete="current-password"
+              className={`w-full pl-10 pr-10 py-3 rounded-xl bg-white/10 border text-white placeholder-gray-500 focus:outline-none text-sm transition-colors ${errors.password ? 'border-red-500' : 'border-white/20 focus:border-violet-500'}`}
             />
+            {errors.password && <p className="text-red-400 text-xs mt-1">{errors.password}</p>}
             <button type="button" onClick={() => setShowPass(p => !p)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
               {showPass ? <FiEyeOff size={16} /> : <FiEye size={16} />}
             </button>
@@ -81,7 +118,7 @@ export default function Login() {
         </div>
 
         <Button type="submit" disabled={loading} className="w-full justify-center py-3 text-base" size="lg">
-          {loading ? 'Signing in...' : 'Sign In'}
+          {loading ? 'Signing in…' : 'Sign In'}
         </Button>
       </form>
 

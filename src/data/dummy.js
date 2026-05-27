@@ -94,17 +94,6 @@ export const keywords = [
   { word: 'YouTube SEO optimization', volume: '42K', difficulty: 52, trend: 'up' },
 ]
 
-export const plannerContent = [
-  { id: 'task-1', title: 'Morning Motivation Reel', platform: 'Instagram', time: '8:00 AM', status: 'scheduled', date: 'Mon' },
-  { id: 'task-2', title: 'AI Tools Tutorial', platform: 'YouTube', time: '2:00 PM', status: 'draft', date: 'Mon' },
-  { id: 'task-3', title: 'LinkedIn Thought Post', platform: 'LinkedIn', time: '9:00 AM', status: 'scheduled', date: 'Tue' },
-  { id: 'task-4', title: 'Product Review Short', platform: 'YouTube', time: '4:00 PM', status: 'published', date: 'Tue' },
-  { id: 'task-5', title: 'Behind the Scenes Story', platform: 'Instagram', time: '11:00 AM', status: 'draft', date: 'Wed' },
-  { id: 'task-6', title: 'Weekly Tips Carousel', platform: 'Instagram', time: '3:00 PM', status: 'scheduled', date: 'Wed' },
-  { id: 'task-7', title: 'Full Tutorial Video', platform: 'YouTube', time: '1:00 PM', status: 'scheduled', date: 'Thu' },
-  { id: 'task-8', title: 'Friday Motivation Post', platform: 'LinkedIn', time: '8:30 AM', status: 'draft', date: 'Fri' },
-]
-
 export const brandingSlogans = [
   'Amplify Your Voice, Dominate Every Feed',
   'Create Less. Impact More. Grow Faster.',

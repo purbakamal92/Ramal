@@ -4,20 +4,28 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { FiMail, FiArrowLeft, FiCheckCircle } from 'react-icons/fi'
 import toast from 'react-hot-toast'
 import Button from '../components/ui/Button'
+import { useAuth } from '../context/AuthContext'
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState('')
-  const [sent, setSent] = useState(false)
+  const { resetPassword } = useAuth()
+  const [email,   setEmail]   = useState('')
+  const [sent,    setSent]    = useState(false)
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = async (e) => {
+  async function handleSubmit(e) {
     e.preventDefault()
-    if (!email) { toast.error('Enter your email!'); return }
+    if (!EMAIL_RE.test(email)) { toast.error('Enter a valid email address'); return }
     setLoading(true)
-    await new Promise(r => setTimeout(r, 1200))
-    setLoading(false)
-    setSent(true)
-    toast.success('Reset email sent!')
+    try {
+      await resetPassword(email)
+      setSent(true)
+    } catch (err) {
+      toast.error(err.message || 'Could not send reset email. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -40,12 +48,13 @@ export default function ForgotPassword() {
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com"
+                  autoComplete="email"
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 text-sm"
                 />
               </div>
             </div>
             <Button type="submit" disabled={loading} className="w-full justify-center" size="lg">
-              {loading ? 'Sending...' : 'Send Reset Link'}
+              {loading ? 'Sending…' : 'Send Reset Link'}
             </Button>
           </form>
         </motion.div>
@@ -56,13 +65,11 @@ export default function ForgotPassword() {
           </div>
           <h2 className="text-2xl font-bold text-white mb-3">Check your email</h2>
           <p className="text-gray-400 mb-6 leading-relaxed">
-            We've sent a password reset link to <span className="text-white font-medium">{email}</span>
+            We've sent a reset link to <span className="text-white font-medium">{email}</span>
           </p>
           <p className="text-gray-500 text-sm mb-8">Didn't receive it? Check your spam folder or try again.</p>
           <Button onClick={() => setSent(false)} variant="outline" className="mr-3">Try again</Button>
-          <Link to="/login">
-            <Button>Back to Login</Button>
-          </Link>
+          <Link to="/login"><Button>Back to Login</Button></Link>
         </motion.div>
       )}
     </AnimatePresence>

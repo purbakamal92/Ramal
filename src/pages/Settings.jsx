@@ -5,6 +5,9 @@ import { FaYoutube, FaInstagram, FaLinkedin, FaGoogle } from 'react-icons/fa'
 import toast from 'react-hot-toast'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
+import { storageGet, STORAGE_KEYS } from '../utils/helpers'
+import { saveProfile } from '../lib/db'
+import { useAuth } from '../context/AuthContext'
 
 const tabs = [
   { id: 'profile', label: 'Profile', icon: FiUser },
@@ -36,16 +39,30 @@ function Toggle({ checked, onChange }) {
 }
 
 export default function Settings() {
+  const { user } = useAuth()
   const [activeTab, setActiveTab] = useState('profile')
   const [notifications, setNotifications] = useState({
     email: true, push: true, weekly: true, tips: false, marketing: false,
   })
   const [connectedApps, setConnectedApps] = useState(integrations)
-  const [profile, setProfile] = useState({
-    name: 'Alex Creator', email: 'alex@creator.com', username: 'alexcreates', bio: 'Content creator & digital marketer',
+  const [profile, setProfile] = useState(() => {
+    const stored = storageGet(STORAGE_KEYS.USER_PROFILE, {})
+    return {
+      name:     stored.name     || '',
+      email:    stored.email    || '',
+      username: stored.username || '',
+      bio:      stored.bio      || '',
+    }
   })
 
-  const save = () => toast.success('Settings saved!')
+  async function save() {
+    try {
+      await saveProfile(profile, user?.id)
+      toast.success('Profile saved!')
+    } catch {
+      toast.error('Could not save profile. Please try again.')
+    }
+  }
 
   const toggleIntegration = (name) => {
     setConnectedApps(prev =>
@@ -93,8 +110,8 @@ export default function Settings() {
                   <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Profile Information</h3>
                   <div className="flex items-start gap-5 mb-6">
                     <div className="relative">
-                      <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center text-3xl font-bold text-white">
-                        A
+                      <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center text-2xl font-bold text-white select-none">
+                        {profile.name ? profile.name.slice(0,2).toUpperCase() : profile.username ? profile.username.slice(0,2).toUpperCase() : '??'}
                       </div>
                       <button className="absolute -bottom-2 -right-2 w-7 h-7 rounded-full bg-violet-600 flex items-center justify-center text-white shadow-lg">
                         <FiCamera size={13} />

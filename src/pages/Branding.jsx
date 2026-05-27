@@ -189,7 +189,7 @@ export default function Branding() {
         {activeTab === 'logo' && (
           <motion.div key="logo" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
             className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {logoStyles.map((style, i) => (
+            {logoStyles.map((style) => (
               <Card key={style.name} hover className="p-6 text-center">
                 <div className="flex justify-center mb-4">
                   <div

@@ -1,23 +1,30 @@
 import { Outlet, Link } from 'react-router-dom'
+import { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { FiZap } from 'react-icons/fi'
 
+const BUBBLES = [
+  { w: 380, h: 380, l: 10,  t: 5  },
+  { w: 200, h: 200, l: 55,  t: 60 },
+  { w: 280, h: 280, l: 70,  t: 20 },
+  { w: 160, h: 160, l: 30,  t: 75 },
+  { w: 320, h: 320, l: 5,   t: 40 },
+  { w: 120, h: 120, l: 80,  t: 70 },
+]
+
 export default function AuthLayout() {
+  const bubbles = useMemo(() => BUBBLES, [])
+
   return (
     <div className="min-h-screen bg-gray-950 flex">
       {/* Left panel */}
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-violet-900 via-purple-900 to-pink-900 relative overflow-hidden">
         <div className="absolute inset-0">
-          {[...Array(6)].map((_, i) => (
+          {bubbles.map((b, i) => (
             <motion.div
               key={i}
               className="absolute rounded-full bg-white/5"
-              style={{
-                width: Math.random() * 300 + 100,
-                height: Math.random() * 300 + 100,
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-              }}
+              style={{ width: b.w, height: b.h, left: `${b.l}%`, top: `${b.t}%` }}
               animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
               transition={{ duration: 4 + i, repeat: Infinity, ease: 'easeInOut' }}
             />
@@ -28,7 +35,7 @@ export default function AuthLayout() {
             <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center border border-white/20">
               <FiZap className="text-white" size={22} />
             </div>
-            <span className="text-2xl font-bold text-white">AI Booster</span>
+            <span className="text-2xl font-bold text-white">Ramal</span>
           </Link>
           <h2 className="text-5xl font-bold text-white leading-tight mb-6">
             Supercharge Your<br />
@@ -65,7 +72,7 @@ export default function AuthLayout() {
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-pink-600 flex items-center justify-center">
               <FiZap className="text-white" size={18} />
             </div>
-            <span className="text-xl font-bold text-white">AI Booster</span>
+            <span className="text-xl font-bold text-white">Ramal</span>
           </div>
           <Outlet />
         </motion.div>

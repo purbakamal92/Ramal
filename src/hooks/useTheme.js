@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
+import { storageGet, storageSet, STORAGE_KEYS } from '../utils/helpers'
 
 export function useTheme() {
   const [isDark, setIsDark] = useState(() => {
-    const stored = localStorage.getItem('theme')
-    if (stored) return stored === 'dark'
+    const stored = storageGet(STORAGE_KEYS.THEME, null)
+    if (stored !== null) return stored === 'dark'
     return window.matchMedia('(prefers-color-scheme: dark)').matches
   })
 
@@ -11,10 +12,10 @@ export function useTheme() {
     const root = document.documentElement
     if (isDark) {
       root.classList.add('dark')
-      localStorage.setItem('theme', 'dark')
+      storageSet(STORAGE_KEYS.THEME, 'dark')
     } else {
       root.classList.remove('dark')
-      localStorage.setItem('theme', 'light')
+      storageSet(STORAGE_KEYS.THEME, 'light')
     }
   }, [isDark])
 
