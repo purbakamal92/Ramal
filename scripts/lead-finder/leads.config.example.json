@@ -1,0 +1,35 @@
+{
+  "geography": "United States",
+  "resultsPerQuery": 10,
+  "maxDomainsPerQuery": 8,
+  "maxContactsPerDomain": 3,
+  "requestDelayMs": 400,
+  "excludeDomains": [
+    "facebook.com",
+    "instagram.com",
+    "linkedin.com",
+    "twitter.com",
+    "x.com",
+    "youtube.com",
+    "yelp.com",
+    "wikipedia.org",
+    "pinterest.com",
+    "tiktok.com",
+    "indeed.com",
+    "glassdoor.com",
+    "amazon.com",
+    "reddit.com"
+  ],
+  "segments": [
+    {
+      "name": "boutique fitness studios",
+      "keywords": ["boutique fitness studio", "independent yoga studio", "personal training studio"],
+      "titles": ["owner", "founder", "studio manager"]
+    },
+    {
+      "name": "independent marketing agencies",
+      "keywords": ["independent marketing agency", "social media marketing agency"],
+      "titles": ["owner", "founder", "ceo", "marketing director"]
+    }
+  ]
+}

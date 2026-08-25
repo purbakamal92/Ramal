@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Lead finder script — local config/secrets/output, never commit real leads
+scripts/lead-finder/.env
+scripts/lead-finder/leads.config.json
+scripts/lead-finder/output/*.csv
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
